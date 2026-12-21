@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="Xg6DgOezLKXH4s57KPLeIi9iHHqFGTCyFTZKKD8KEHA" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07111c">
+<title data-id="th-modified">LAST WARRIOR 3D - Battle Royale</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111c;color:#fff;font-family:Arial,sans-serif;touch-action:none}#world{position:fixed;inset:0}canvas{display:block}
+#home{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(135deg,#06101bdc,#0a2030e8)}
+.card{width:min(430px,100%);padding:25px 20px;text-align:center;background:#0d1c2bea;border:1px solid #4d819b;border-radius:22px;box-shadow:0 20px 70px #000b}
+h1{font-size:34px;line-height:1;margin:0;color:#7ceaff;text-shadow:0 0 20px #00a8d8}p{color:#c0d6e2;font-size:13px;line-height:1.5}
+button{border:0;border-radius:12px;padding:14px 18px;margin:6px;font-size:15px;font-weight:bold;background:#19b5d9;color:#041521;cursor:pointer}
+#play{width:100%;font-size:19px;padding:17px;background:linear-gradient(90deg,#29d4ed,#70f2d0)}
+#top{position:fixed;top:10px;left:10px;right:10px;display:none;justify-content:space-between;pointer-events:none}.hud{background:#071522d9;border:1px solid #49718a;border-radius:10px;padding:9px 12px;font-size:13px}
+#controls{position:fixed;bottom:15px;left:14px;right:14px;display:none;justify-content:space-between;align-items:end}
+#pad{width:118px;height:118px;border:2px solid #b5edff88;background:#b5edff22;border-radius:50%;position:relative}
+#dot{position:absolute;left:33px;top:33px;width:48px;height:48px;border-radius:50%;background:#a5eaffaa}
+.actions{display:flex;gap:8px;align-items:end}.act{width:68px;height:68px;border-radius:50%;font-size:12px;padding:5px;background:#16a9cbdd;border:2px solid #b8f2ff}
+#message{position:fixed;top:65px;left:50%;transform:translateX(-50%);display:none;background:#071522ed;border:1px solid #6ba4c0;border-radius:10px;padding:9px 13px;font-size:13px;white-space:nowrap}
+#end{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#06101bdc}.endcard{background:#102337;border:1px solid #4b7894;border-radius:18px;padding:24px;text-align:center;width:min(330px,90%)}
+</style>
+<meta property="og:title" content="LAST WARRIOR 3D - Battle Royale" data-id="th-modified" ><meta name="description" content="last_warrior_3d_play_now" data-id="th-modified" ><meta property="og:description" content="last_warrior_3d_play_now" data-id="th-modified" ><meta property="og:image" content="https://tiiny.host/assets/logo-purple-bg.png" data-id="th-modified" ><meta property="og:image:width" content="1501" data-id="th-modified" ><meta property="og:image:height" content="1501" data-id="th-modified" ><meta property="og:image:type" content="image/png" data-id="th-modified" ><meta property="og:url" content="https://amber-gisela-10.tiiny.site/" data-id="th-modified" ><meta property="og:type" content="website" data-id="th-modified" ><script defer data-domain="amber-gisela-10.tiiny.site" src="https://analytics.tiiny.net/js/plausible.js"></script><script type="text/javascript" src="https://tiiny.host/ad-script.js"></script></head>
+<body>
+<div id="world"></div>
+<div id="home"><div class="card"><h1>LAST WARRIOR 3D</h1><p> BATTLE ROYALE • 3D ARENA • SURVIVE THE MATCH</p>
+<p>Jump straight into the arena. No room code and no sign-in required for this practice match.</p>
+<button id="play">▶ PLAY NOW</button>
+<p style="font-size:11px;color:#91adbd">Practice mode: you vs computer-controlled bots. Internet multiplayer needs a hosted game server and is not included in this instant-play build.</p></div></div>
+<div id="top"><div class="hud" id="players">PLAYERS: 8</div><div class="hud">HEALTH: <span id="health">100</span></div><div class="hud">SCORE: <span id="score">0</span></div></div>
+<div id="message"></div>
+<div id="controls"><div id="pad"><div id="dot"></div></div><div class="actions"><button class="act" id="jump">JUMP</button><button class="act" id="pulse">PULSE</button></div></div>
+<div id="end"><div class="endcard"><h2 id="endtitle">MATCH OVER</h2><p id="endtext"></p><button id="again">PLAY AGAIN</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+const $=x=>document.getElementById(x);let scene,camera,renderer,clock,player,bots=[],keys={},joy={x:0,y:0},jumpV=0,health=100,score=0,playing=false,cool=0,hitTimer=0;
+function say(t){$('message').textContent=t;$('message').style.display='block';setTimeout(()=>$('message').style.display='none',1600)}
+function avatar(color){let g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color,roughness:.65});let torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.72,4,8),m);torso.position.y=1.05;g.add(torso);let head=new THREE.Mesh(new THREE.SphereGeometry(.29,14,10),new THREE.MeshStandardMaterial({color:0xf2bd91}));head.position.y=1.75;g.add(head);let pack=new THREE.Mesh(new THREE.BoxGeometry(.48,.5,.25),new THREE.MeshStandardMaterial({color:0x182d3b}));pack.position.set(0,1.1,-.35);g.add(pack);return g}
+function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x8bb4c7);scene.fog=new THREE.Fog(0x8bb4c7,35,90);camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,120);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);$('world').appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xe6f7ff,0x344454,2));let sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(8,20,10);scene.add(sun);
+let ground=new THREE.Mesh(new THREE.PlaneGeometry(65,65),new THREE.MeshStandardMaterial({color:0x526b5b}));ground.rotation.x=-Math.PI/2;scene.add(ground);let grid=new THREE.GridHelper(60,30,0x8ab2a0,0x78968b);grid.position.y=.01;scene.add(grid);
+for(let i=0;i<18;i++){let a=i*Math.PI/9,r=12+(i%3)*2,x=Math.cos(a)*r,z=Math.sin(a)*r,h=1.4+(i%3)*.45;let b=new THREE.Mesh(new THREE.BoxGeometry(2,h,2),new THREE.MeshStandardMaterial({color:i%2?0x526b7a:0x756b5c}));b.position.set(x,h/2,z);scene.add(b)}
+for(let i=0;i<10;i++){let x=(Math.random()-.5)*55,z=(Math.random()-.5)*55;let tree=new THREE.Group();let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.5,7),new THREE.MeshStandardMaterial({color:0x65462d}));trunk.position.y=.75;tree.add(trunk);let crown=new THREE.Mesh(new THREE.ConeGeometry(1.1,2.4,8),new THREE.MeshStandardMaterial({color:0x245d46}));crown.position.y=2.5;tree.add(crown);tree.position.set(x,0,z);scene.add(tree)}
+let ring=new THREE.Mesh(new THREE.TorusGeometry(7,.08,8,64),new THREE.MeshBasicMaterial({color:0x36ddff}));ring.rotation.x=Math.PI/2;ring.position.y=.05;scene.add(ring);
+player={obj:avatar(0x18c9f0),x:0,z:0,rot:0};scene.add(player.obj);
+for(let i=0;i<7;i++){let a=i*Math.PI*2/7,r=8+Math.random()*7,b={obj:avatar([0xf18b45,0x91d66a,0xd38cff,0xf0d45b][i%4]),x:Math.cos(a)*r,z:Math.sin(a)*r,dir:Math.random()*6.28,life:100};b.obj.position.set(b.x,0,b.z);scene.add(b.obj);bots.push(b)}
+clock=new THREE.Clock();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)})}
+function start(){health=100;score=0;playing=true;$('health').textContent=health;$('score').textContent=score;$('home').style.display='none';$('end').style.display='none';$('top').style.display='flex';$('controls').style.display='flex';say('Match started! Survive and tag the bots.')}
+function pulse(){if(!playing||cool>0)return;cool=1;let nearest=null,dist=6;for(let b of bots){if(b.life<=0)continue;let d=Math.hypot(b.x-player.x,b.z-player.z);if(d<dist){dist=d;nearest=b}}if(nearest){nearest.life=0;scene.remove(nearest.obj);score+=1;$('score').textContent=score;$('players').textContent='PLAYERS: '+(1+bots.filter(b=>b.life>0).length);say('Bot tagged! +1 score')}else say('No bot in range');if(bots.every(b=>b.life<=0))finish(true)}
+function finish(win){playing=false;$('end').style.display='flex';$('endtitle').textContent=win?'YOU WIN!':'MATCH OVER';$('endtext').textContent='Final score: '+score+' / 7'}
+function frame(){requestAnimationFrame(frame);if(!renderer)return;let dt=Math.min(clock.getDelta(),.04);if(playing){let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y,l=Math.hypot(dx,dz);if(l>.08){dx/=Math.max(1,l);dz/=Math.max(1,l);player.x=Math.max(-27,Math.min(27,player.x+dx*7*dt));player.z=Math.max(-27,Math.min(27,player.z+dz*7*dt));player.rot=Math.atan2(dx,dz);player.obj.rotation.y=player.rot}player.obj.position.set(player.x,jumpV>0?Math.max(0,jumpV*.12):0,player.z);if(jumpV>0)jumpV=Math.max(0,jumpV-10*dt);cool=Math.max(0,cool-dt);
+for(let b of bots){if(b.life<=0)continue;b.dir+=Math.sin(Date.now()/900+b.x)*dt*.7;let tx=player.x-b.x,tz=player.z-b.z,d=Math.hypot(tx,tz);if(d>3){b.x+=tx/d*1.35*dt;b.z+=tz/d*1.35*dt;b.obj.rotation.y=Math.atan2(tx,tz)}else if(Math.random()<dt*.5){health=Math.max(0,health-4);$('health').textContent=health;if(health<=0)finish(false)}b.obj.position.set(b.x,0,b.z)}
+camera.position.lerp(new THREE.Vector3(player.x+Math.sin(player.rot)*7,6.4,player.z+Math.cos(player.rot)*7),.1);camera.lookAt(player.x,1,player.z)}
+renderer.render(scene,camera)}
+$('play').onclick=start;$('again').onclick=()=>{location.reload()};$('pulse').onclick=pulse;$('jump').onclick=()=>{if(playing&&jumpV===0)jumpV=7};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')$('jump').click();if(e.key.toLowerCase()==='e')pulse()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let pad=$('pad'),dot=$('dot'),down=false,ox=0,oy=0;pad.addEventListener('pointerdown',e=>{down=true;pad.setPointerCapture(e.pointerId);ox=e.clientX;oy=e.clientY});pad.addEventListener('pointermove',e=>{if(!down)return;let x=e.clientX-ox,y=e.clientY-oy,l=Math.hypot(x,y),k=Math.min(36,l);if(l){x=x/l*k;y=y/l*k}dot.style.transform=`translate(${x}px,${y}px)`;joy={x:x/36,y:y/36}});function release(){down=false;joy={x:0,y:0};dot.style.transform=''}pad.addEventListener('pointerup',release);pad.addEventListener('pointercancel',release);
+init();frame();
+})();
+</script>
+</body></html>
